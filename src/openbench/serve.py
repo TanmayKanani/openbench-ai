@@ -86,7 +86,7 @@ class Dashboard:
         rows = []
         for r in runs:
             scores = ", ".join(f"{k}={fmt(v)}" for k, v in sorted((r.aggregate_scores or {}).items()))
-            cost = self._estimated_cost(self._read_performance(r.run_id))
+            cost = self._estimated_cost(self.manager.load_performance(r.run_id))
             rows.append([r.run_id, r.status, f"{r.model_provider}:{r.model_name}" + (" [mock]" if r.is_mock_provider else ""),
                          f"{r.completed_items}/{r.total_items}", scores, cost, r.repeat_group_id or "-", r.created_at])
         body = ["<h1>OpenBench AI dashboard</h1>",
@@ -153,7 +153,7 @@ class Dashboard:
         if not 1 <= page_number <= page_count:
             page_number = 1
         start = (page_number - 1) * MAX_ITEMS_SHOWN
-        perf_data = self._read_performance(run_id)
+        perf_data = self.manager.load_performance(run_id)
         tokens_text, cost_text = format_performance_lines(perf_data)
         meta = [["Status", rec.status], ["Model", f"{rec.model_provider}:{rec.model_name} ({rec.model_version})"],
                 ["Mock provider", fmt(rec.is_mock_provider)], ["Dataset", f"{rec.dataset_identifier} v{rec.dataset_version}"],
@@ -243,15 +243,6 @@ class Dashboard:
                     cells.append(f"<td>{esc(c)}</td>")
             body.append("<tr>" + "".join(cells) + "</tr>")
         return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
-
-    def _read_performance(self, run_id: str) -> dict[str, Any]:
-        """Read a run's performance JSON, returning an empty dict for unavailable or invalid data."""
-        perf_path = self.manager._run_dir(run_id) / "performance.json"
-        try:
-            perf_data = json.loads(perf_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
-        return perf_data if isinstance(perf_data, dict) else {}
 
     @staticmethod
     def _estimated_cost(perf_data: dict[str, Any]) -> str:
