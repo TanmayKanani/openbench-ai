@@ -8,7 +8,21 @@ from pathlib import Path
 
 import pytest
 
-from openbench.cli import _version_string, main
+from openbench.cli import _default_api_key_env, _version_string, main
+
+
+@pytest.mark.parametrize(
+    ("provider", "expected"),
+    [
+        ("anthropic", "ANTHROPIC_API_KEY"),
+        ("openai_compatible", "OPENAI_API_KEY"),
+        ("openai", "OPENAI_API_KEY"),
+        ("openai-compatible", "OPENAI_API_KEY"),
+        ("ollama", None),
+    ],
+)
+def test_default_api_key_env(provider: str, expected: str | None) -> None:
+    assert _default_api_key_env(provider) == expected
 
 
 def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:

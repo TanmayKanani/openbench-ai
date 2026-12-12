@@ -1080,6 +1080,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _default_api_key_env(provider: str) -> str | None:
+    """Return the default environment variable for a hosted provider."""
+    key = provider.strip().lower()
+    if key == "anthropic":
+        return DEFAULT_ANTHROPIC_API_KEY_ENV
+    if key in _OPENAI_COMPATIBLE_NAMES:
+        return DEFAULT_API_KEY_ENV
+    return None
+
+
 def _instantiate_provider_from_args_or_profile(
     provider_name: str,
     model_name: str,
@@ -1100,30 +1110,22 @@ def _instantiate_provider_from_args_or_profile(
             timeout_seconds=timeout_seconds,
             allow_remote_http=bool(extra_prov_cfg.get("allow_remote_http", False)),
         )
-    if key in {"openai_compatible", "openai", "openai-compatible"}:
-        api_key_env = extra_prov_cfg.get("api_key_env", DEFAULT_API_KEY_ENV)
+    default_key_env = _default_api_key_env(key)
+    if default_key_env is not None:
+        api_key_env = extra_prov_cfg.get("api_key_env", default_key_env)
         if api_key_env == "[REDACTED]":  # stored runs never keep the variable name
-            api_key_env = DEFAULT_API_KEY_ENV
+            api_key_env = default_key_env
+        if key == "anthropic":
+            default_endpoint = DEFAULT_ANTHROPIC_ENDPOINT
+            adapter = "anthropic"
+        else:
+            default_endpoint = DEFAULT_OPENAI_COMPATIBLE_ENDPOINT
+            adapter = "openai_compatible"
         return create_provider(
-            "openai_compatible",
+            adapter,
             model_name=model_name,
             model_version=model_version,
-            endpoint=endpoint or extra_prov_cfg.get("endpoint", DEFAULT_OPENAI_COMPATIBLE_ENDPOINT),
-            api_key_env=api_key_env,
-            system_prompt=extra_prov_cfg.get("system_prompt"),
-            generation_config=gen_cfg,
-            timeout_seconds=timeout_seconds,
-            allow_remote_http=bool(extra_prov_cfg.get("allow_remote_http", False)),
-        )
-    if key == "anthropic":
-        api_key_env = extra_prov_cfg.get("api_key_env", DEFAULT_ANTHROPIC_API_KEY_ENV)
-        if api_key_env == "[REDACTED]":  # stored runs never keep the variable name
-            api_key_env = DEFAULT_ANTHROPIC_API_KEY_ENV
-        return create_provider(
-            "anthropic",
-            model_name=model_name,
-            model_version=model_version,
-            endpoint=endpoint or extra_prov_cfg.get("endpoint", DEFAULT_ANTHROPIC_ENDPOINT),
+            endpoint=endpoint or extra_prov_cfg.get("endpoint", default_endpoint),
             api_key_env=api_key_env,
             system_prompt=extra_prov_cfg.get("system_prompt"),
             generation_config=gen_cfg,
@@ -2370,14 +2372,12 @@ def _resume_key_variable(info: dict[str, Any], key_env_name: str | None) -> str 
         if not key_env_name:
             raise _ResumeKeyVariableError("--api-key-env must name an environment variable.")
     provider_key = str(info.get("model_provider", "")).strip().lower()
-    if provider_key in _OPENAI_COMPATIBLE_NAMES:
-        default_hosts = _DEFAULT_KEY_VARIABLE_HOSTS
-        default_var = DEFAULT_API_KEY_ENV
-    elif provider_key == "anthropic":
-        default_hosts = _ANTHROPIC_DEFAULT_KEY_HOSTS
-        default_var = DEFAULT_ANTHROPIC_API_KEY_ENV
-    else:
+    default_var = _default_api_key_env(provider_key)
+    if default_var is None:
         return None
+    default_hosts = (
+        _ANTHROPIC_DEFAULT_KEY_HOSTS if provider_key == "anthropic" else _DEFAULT_KEY_VARIABLE_HOSTS
+    )
     if key_env_name is not None:
         return key_env_name
     endpoint = (info.get("generation_configuration") or {}).get("endpoint")
@@ -2864,12 +2864,10 @@ def _handle_doctor(args: argparse.Namespace) -> int:
 
     # Only the *name* of the environment variable is handled and printed here, never its value.
     env_name = getattr(args, "env_var_name", None)
-    hosted_provider = provider in _OPENAI_COMPATIBLE_NAMES or provider == "anthropic"
-    key_required = env_name is not None or hosted_provider
+    default_key_env = _default_api_key_env(provider)
+    key_required = env_name is not None or default_key_env is not None
     if env_name is None:
-        env_name = (
-            DEFAULT_ANTHROPIC_API_KEY_ENV if provider == "anthropic" else DEFAULT_API_KEY_ENV
-        )
+        env_name = default_key_env or DEFAULT_API_KEY_ENV
     env_name = env_name.strip()
     if not env_name:
         print("Error: --api-key-env must name an environment variable.", file=sys.stderr)
