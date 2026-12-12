@@ -28,6 +28,29 @@ def _exp_dataset(tmp_path: Path) -> Dataset:
     return DatasetLoader.load_file(ds_file)
 
 
+@pytest.mark.parametrize(
+    ("contents", "expected"),
+    [
+        (b'{"completed_requests": 3}', {"completed_requests": 3}),
+        (None, {}),
+        (b"{invalid json", {}),
+        (b"[]", {}),
+        (bytes([255]), {}),
+    ],
+    ids=["object", "missing", "invalid-json", "non-object", "invalid-utf8"],
+)
+def test_load_performance(
+    tmp_path: Path, contents: bytes | None, expected: dict[str, int]
+) -> None:
+    manager = ExperimentManager(experiments_root=tmp_path)
+    run_dir = tmp_path / "run_test"
+    run_dir.mkdir()
+    if contents is not None:
+        (run_dir / "performance.json").write_bytes(contents)
+
+    assert manager.load_performance("run_test") == expected
+
+
 def test_experiment_create_inspect_verify_and_tamper_detection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

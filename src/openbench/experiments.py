@@ -618,6 +618,15 @@ class ExperimentManager:
             records.append(rec)
         return records
 
+    def load_performance(self, run_id: str) -> dict[str, Any]:
+        """Return a run's performance object, or an empty dict if it cannot be read."""
+        path = self._run_dir(run_id) / "performance.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
     def inspect_run(self, run_id: str) -> dict[str, Any]:
         """Load complete metadata, evaluation summary, performance summary, and integrity status for a run."""
         run_dir = self._run_dir(run_id)

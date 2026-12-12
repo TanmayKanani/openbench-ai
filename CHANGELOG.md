@@ -32,6 +32,7 @@ On the `main` branch, not yet on PyPI. Help texts mark these options with `v0.6.
 - **Dashboard runs table:** shows estimated cost per run ([dashboard: show estimated cost in the runs table #273](https://github.com/lakshaychhaba0001-sys/openbench-ai/issues/273)).
 
 ### Changed
+- `ExperimentManager.load_performance(run_id)` reads stored performance data for `runs compare` and Python callers (#305).
 - **The LLM judge reads a verdict only when the first line names exactly one of `1`, `2` or `tie`.** A line such as "2, not 1" used to be read as `2` and is now counted as unparsed (#230, #237).
 - **`runs resume` no longer falls back to `OPENAI_API_KEY` for a remote endpoint.** The name of the key variable is not stored with a run, so for an `openai_compatible` run against a remote endpoint other than `api.openai.com`, resume stops and asks for `--api-key-env NAME`. Local endpoints are unchanged (#257).
 
