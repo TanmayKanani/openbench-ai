@@ -72,3 +72,16 @@ def test_issue_template_config(issue_template_dir: Path) -> None:
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(config, dict), "config.yml: expected a mapping"
     assert "blank_issues_enabled" in config, "config.yml: missing blank_issues_enabled"
+
+    if "contact_links" not in config:
+        return
+
+    links = config["contact_links"]
+    assert isinstance(links, list), "config.yml: contact_links must be a list"
+    for index, link in enumerate(links, start=1):
+        context = f"config.yml: contact_links entry {index}"
+        assert isinstance(link, dict), f"{context}: expected a mapping"
+        for field in ("name", "about", "url"):
+            value = link.get(field)
+            assert isinstance(value, str) and value.strip(), f"{context}: missing {field}"
+        assert link["url"].startswith("https://"), f"{context}: url must start with https://"
