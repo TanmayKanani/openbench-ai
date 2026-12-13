@@ -293,31 +293,59 @@ def build_parser() -> argparse.ArgumentParser:
         "list-datasets",
         help="List all built-in or directory JSONL datasets in the catalog.",
     )
-    list_ds_parser.add_argument("--path", type=str, default=None)
-    list_ds_parser.add_argument("--category", type=str, default=None)
-    list_ds_parser.add_argument("--difficulty", type=str, default=None)
-    list_ds_parser.add_argument("--format", choices=["text", "json"], default="text")
+    list_ds_parser.add_argument(
+        "--path",
+        type=str,
+        default=None,
+        help="JSONL dataset file or directory to search (default: the datasets directory).",
+    )
+    list_ds_parser.add_argument(
+        "--category", type=str, default=None, help="List datasets containing this category."
+    )
+    list_ds_parser.add_argument(
+        "--difficulty", type=str, default=None, help="List datasets containing this difficulty."
+    )
+    list_ds_parser.add_argument(
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)."
+    )
 
     # 5. inspect-dataset (v0.2.0 preserved)
     inspect_ds_parser = subparsers.add_parser(
         "inspect-dataset",
         help="Inspect metadata, schema breakdown, and sample records of a dataset.",
     )
-    inspect_ds_parser.add_argument("dataset_path", type=str)
-    inspect_ds_parser.add_argument("--category", type=str, default=None)
-    inspect_ds_parser.add_argument("--difficulty", type=str, default=None)
-    inspect_ds_parser.add_argument("--samples", type=int, default=2)
-    inspect_ds_parser.add_argument("--format", choices=["text", "json"], default="text")
+    inspect_ds_parser.add_argument("dataset_path", type=str, help="Dataset file or directory.")
+    inspect_ds_parser.add_argument(
+        "--category", type=str, default=None, help="Include only records in this category."
+    )
+    inspect_ds_parser.add_argument(
+        "--difficulty", type=str, default=None, help="Include only records with this difficulty."
+    )
+    inspect_ds_parser.add_argument(
+        "--samples", type=int, default=2, help="Maximum sample records to show (default: 2)."
+    )
+    inspect_ds_parser.add_argument(
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)."
+    )
 
     # 6. dataset-stats (v0.2.0 preserved)
     stats_ds_parser = subparsers.add_parser(
         "dataset-stats",
         help="Display detailed statistics for a dataset file or directory.",
     )
-    stats_ds_parser.add_argument("dataset_path", type=str)
-    stats_ds_parser.add_argument("--category", type=str, default=None)
-    stats_ds_parser.add_argument("--difficulty", type=str, default=None)
-    stats_ds_parser.add_argument("--format", choices=["text", "json", "markdown"], default="text")
+    stats_ds_parser.add_argument("dataset_path", type=str, help="Dataset file or directory.")
+    stats_ds_parser.add_argument(
+        "--category", type=str, default=None, help="Include only records in this category."
+    )
+    stats_ds_parser.add_argument(
+        "--difficulty", type=str, default=None, help="Include only records with this difficulty."
+    )
+    stats_ds_parser.add_argument(
+        "--format",
+        choices=["text", "json", "markdown"],
+        default="text",
+        help="Output format (default: text).",
+    )
 
     # 7. history (v0.2.0 preserved)
     history_parser = subparsers.add_parser(

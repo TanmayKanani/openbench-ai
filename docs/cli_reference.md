@@ -55,10 +55,10 @@ List all built-in or directory JSONL datasets in the catalog.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--path` |  |  |  |  |
-| `--category` |  |  |  |  |
-| `--difficulty` |  |  |  |  |
-| `--format` |  | `text` | `text`, `json` |  |
+| `--path` |  |  |  | JSONL dataset file or directory to search (default: the datasets directory). |
+| `--category` |  |  |  | List datasets containing this category. |
+| `--difficulty` |  |  |  | List datasets containing this difficulty. |
+| `--format` |  | `text` | `text`, `json` | Output format (default: text). |
 
 ## `openbench inspect-dataset`
 
@@ -66,11 +66,11 @@ Inspect metadata, schema breakdown, and sample records of a dataset.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `dataset_path` | yes |  |  |  |
-| `--category` |  |  |  |  |
-| `--difficulty` |  |  |  |  |
-| `--samples` |  | `2` |  |  |
-| `--format` |  | `text` | `text`, `json` |  |
+| `dataset_path` | yes |  |  | Dataset file or directory. |
+| `--category` |  |  |  | Include only records in this category. |
+| `--difficulty` |  |  |  | Include only records with this difficulty. |
+| `--samples` |  | `2` |  | Maximum sample records to show (default: 2). |
+| `--format` |  | `text` | `text`, `json` | Output format (default: text). |
 
 ## `openbench dataset-stats`
 
@@ -78,10 +78,10 @@ Display detailed statistics for a dataset file or directory.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `dataset_path` | yes |  |  |  |
-| `--category` |  |  |  |  |
-| `--difficulty` |  |  |  |  |
-| `--format` |  | `text` | `text`, `json`, `markdown` |  |
+| `dataset_path` | yes |  |  | Dataset file or directory. |
+| `--category` |  |  |  | Include only records in this category. |
+| `--difficulty` |  |  |  | Include only records with this difficulty. |
+| `--format` |  | `text` | `text`, `json`, `markdown` | Output format (default: text). |
 
 ## `openbench history`
 
